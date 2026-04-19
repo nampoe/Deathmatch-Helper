@@ -1,9 +1,10 @@
-cd this folder and do
+1. Open Command Prompt
 
-python -m PyInstaller --onefile main.py
+2. Navigate to this folder:
+   cd path\to\this\folder
 
-.exe willbe in dist
+3. Run the build command:
+   python -m PyInstaller --onefile main.py
 
--icon=icon.ico lisää tää for iconi
-
-python -m PyInstaller --onefile main.py
+4. After the build finishes, the executable will be located in:
+   dist\main.exe
