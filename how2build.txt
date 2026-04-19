@@ -1,0 +1,9 @@
+cd this folder and do
+
+python -m PyInstaller --onefile main.py
+
+.exe willbe in dist
+
+-icon=icon.ico lisää tää for iconi
+
+python -m PyInstaller --onefile main.py
