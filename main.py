@@ -4,8 +4,6 @@ import os
 import sys
 from playsound3 import playsound
 
-sys.stdout.write('\033[?25l')
-sys.stdout.flush()
 
 modes_list = [
     "AK-47",
@@ -20,27 +18,30 @@ def get_mode():
     return random.choice(modes_list)
 
 
-modifiers_list = [ # 30% chance to get a modifier, 10% chance to get 2 modifiers 
+single_modifier_odds = 0.3
+double_modifier_odds = 0.1 
+
+modifiers_list = [
     "No crouching",
-    "Bursts / 1 tap only",
-    "Wide swings only",
-    "Bodyshots only"
+    "Bursts / 1 taps only",
 ]
 
 def get_modifier():
-    if random.random() < 0.1: # 10% chance to get 2 modifiers
+    if random.random() < double_modifier_odds:
         #return random.choice(modifiers) + " and " + random.choice(modifiers)
         #return modifiers_list[0] + " and " + modifiers_list[1] # rn näin ku vaa 2 modifierii, myöhemmin teen paremmin jos jaksaa
         modifier1 = random.choice(modifiers_list)
         modifier2 = random.choice(modifiers_list)
-        while modifier2 == modifier1: # varmistetaan että ei saa samaa modifieria kahtena
+        while modifier2 == modifier1: # varmistetaan että ei saa samaa modifieria kahta kertaa
             modifier2 = random.choice(modifiers_list)
         return modifier1 + " and " + modifier2
 
-    if random.random() < 0.3: # 30% chance to get a modifier
+    if random.random() < single_modifier_odds:
         return random.choice(modifiers_list)
 
     return "No modifier"
+
+tip_reroll_frequency = 20 # seconds
 
 tips_list = [
     "Remember to stay hydrated!",
@@ -66,6 +67,8 @@ tips_list = [
 
 def get_tip():
     return random.choice(tips_list)
+
+spaces = " " * 50
  
 clear = lambda: os.system('cls')
 
@@ -75,6 +78,7 @@ if __name__ == "__main__":
     frequency = input("Input frequency at which the gamemode will change (in minutes): ")
 
     while True:
+        sys.stdout.write('\033[?25l') # Hide the cursor
         mode = get_mode()
         modifiers = get_modifier()
         tip = get_tip()
@@ -82,12 +86,17 @@ if __name__ == "__main__":
 
         clear()
         print(f"Your mode is: \033[92m{mode}\033[0m")
-        print(f"Your modifier is: \033[92m{modifiers}\033[0m")
-        print(f"\nTip: \033[95m{tip}\033[0m\n")
+        print(f"Your modifier is: \033[92m{modifiers}\033[0m\n\n")
+        
 
         while remaining_time > 0:
             remaining_time -= 1
-            print(f"\rRemaining time: {remaining_time}     ", end="", flush=True)
+            if remaining_time % tip_reroll_frequency == 0:
+                tip = get_tip()
+            print("\033[F", end="")
+            
+            print(f"\rTip: \033[95m{tip}\033[0m {spaces}\n"        , end="", flush=True)
+            print(f"\rRemaining time: {remaining_time} {spaces}"   , end="", flush=True)
             time.sleep(1)
         sound = playsound("sound.wav", block=False)
 
